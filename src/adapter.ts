@@ -816,14 +816,17 @@ export class CeedlingAdapter implements TestAdapter {
 
     private getYmlProjectData(): Promise<any | undefined> {
         return new Promise<any | undefined>((resolve) => {
-            fs.readFile(this.getYmlProjectPath(), 'utf8', (error, data) => {
+                project_yml = this.getYmlProjectPath();
+                fs.readFile(project_yml, 'utf8', (error, data) => {
                 if (error) {
+                    this.logger.error(`Failed to read YAML file '${project_yml}': ${util.format(error)}`);
                     resolve(undefined);
                 }
                 try {
                     const result = yaml.safeLoad(data);
                     resolve(result);
                 } catch (e) {
+                    this.logger.error(`Failed to parse YAML file '${project_yml}': ${util.format(e)}`);
                     resolve(undefined);
                 }
             });
@@ -846,6 +849,9 @@ export class CeedlingAdapter implements TestAdapter {
     private deleteXmlReport(): Promise<void> {
         return new Promise<void>((resolve) => {
             fs.unlink(this.getXmlReportPath(), () => {
+                if (error) {
+                    this.logger.error(`Failed to delete XML report: ${util.format(error)}`);
+                }
                 resolve();
             });
         });
@@ -856,10 +862,12 @@ export class CeedlingAdapter implements TestAdapter {
         return new Promise<void>((resolve) => {
             fs.readFile(this.getXmlReportPath(), 'utf8', (error, data) => {
                 if (error) {
+                    this.logger.error(`Failed to read XML report: ${util.format(error)}`);
                     resolve(undefined);
                 }
                 parser.parseString(data, (error: any, result: any) => {
                     if (error) {
+                        this.logger.error(`Failed to parse XML report: ${util.format(error)}`);
                         resolve(undefined);
                     }
                     resolve(result);
@@ -958,4 +966,3 @@ export class CeedlingAdapter implements TestAdapter {
         this.testStatesEmitter.fire({ type: 'suite', suite: testSuite, state: 'completed' } as TestSuiteEvent);
     }
 }
-
