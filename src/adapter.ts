@@ -276,6 +276,13 @@ export class CeedlingAdapter implements TestAdapter {
             disposable.dispose();
         }
         this.disposables = [];
+        // Clear file watches
+        for (const file of this.watchedFileForAutorunList) {
+            fs.unwatchFile(file);
+        }
+        for (const file of this.watchedFileForReloadList) {
+            fs.unwatchFile(file);
+        }
     }
 
     private async sanityCheck(): Promise<string | void> {
@@ -353,6 +360,8 @@ export class CeedlingAdapter implements TestAdapter {
         try {
             const result = await this.execCeedling([`files:${fileType}`]);
             if (result.error) {
+                //this.logger.error(`Failed to get the list of ${fileType} files: ${util.format(result)}`);
+                this.logger.info(`Failed to get the list of ${fileType} files`);
                 return [];
             } else {
                 return result.stdout.split('\n').filter((value: string) => {
@@ -816,7 +825,7 @@ export class CeedlingAdapter implements TestAdapter {
 
     private getYmlProjectData(): Promise<any | undefined> {
         return new Promise<any | undefined>((resolve) => {
-                project_yml = this.getYmlProjectPath();
+                const project_yml = this.getYmlProjectPath();
                 fs.readFile(project_yml, 'utf8', (error, data) => {
                 if (error) {
                     this.logger.error(`Failed to read YAML file '${project_yml}': ${util.format(error)}`);
@@ -848,12 +857,17 @@ export class CeedlingAdapter implements TestAdapter {
 
     private deleteXmlReport(): Promise<void> {
         return new Promise<void>((resolve) => {
-            fs.unlink(this.getXmlReportPath(), () => {
-                if (error) {
-                    this.logger.error(`Failed to delete XML report: ${util.format(error)}`);
-                }
+            const xmlReportPath = this.getXmlReportPath();
+            if (fs.existsSync(xmlReportPath)) {
+                fs.unlink(xmlReportPath, (error) => {
+                    if (error) {
+                        this.logger.error(`Failed to delete XML report: ${util.format(error)}`);
+                    }
+                    resolve();
+                });
+            } else {
                 resolve();
-            });
+            }
         });
     }
 
