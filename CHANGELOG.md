@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [1.13.4] - 2026-08-14
+
+* merges from remotes:
+
+- replaced * activationEvent with checking for ceedling project.yml
+
+- Add buttons to test UI for Clean and Clobber
+
+- improve error handling in project.yml file operations
+
+- clear file watches and improve XML report deletion
+
+
 ## [1.13.3] - 2025-12-23
 
 ### Fixed
@@ -217,6 +230,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 * Initial features
 
 [Unreleased]: https://github.com/numaru/vscode-ceedling-test-adapter/compare/v1.13.3...develop
+[1.13.4]: https://github.com/DaPa/vscode-ceedling-test-adapter/compare/v1.13.3...v1.13.4
 [1.13.3]: https://github.com/numaru/vscode-ceedling-test-adapter/compare/v1.13.2...v1.13.3
 [1.13.2]: https://github.com/numaru/vscode-ceedling-test-adapter/compare/v1.13.1...v1.13.2
 [1.13.1]: https://github.com/numaru/vscode-ceedling-test-adapter/compare/v1.13.0...v1.13.1
